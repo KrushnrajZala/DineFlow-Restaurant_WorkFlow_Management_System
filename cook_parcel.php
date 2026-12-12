@@ -52,7 +52,7 @@ $complete_orders = mysqli_query($conn,"SELECT o.* FROM `parcel_orders` o WHERE o
       <div class="bento-tile green"><div class="b-icon"><i class="fas fa-check"></i></div><div class="b-value"><?php echo $complete; ?></div><div class="b-label">Done today</div></div>
    </div>
 
-   <div class="filter-bar" style="margin-bottom:1.5rem;">
+   <div class="filter-bar mb3">
       <a href="?sort=time" class="filter-chip <?php echo $sort=='time'?'active':''; ?>">By time</a>
       <a href="?sort=parcel" class="filter-chip <?php echo $sort=='parcel'?'active':''; ?>">By parcel #</a>
    </div>
@@ -84,14 +84,14 @@ $complete_orders = mysqli_query($conn,"SELECT o.* FROM `parcel_orders` o WHERE o
                <option value="cooking" <?php echo $o['status']=='cooking'?'selected':''; ?>>Cooking</option>
                <option value="complete" <?php echo $o['status']=='complete'?'selected':''; ?>>Complete</option>
             </select>
-            <button type="submit" name="update_status" class="btn" style="margin:0;"><i class="fas fa-check"></i> Update</button>
+            <button type="submit" name="update_status" class="btn m0"><i class="fas fa-check"></i> Update</button>
          </form>
       </div>
    <?php endwhile; ?>
    </div>
    <?php endif; ?>
 
-   <h2 class="zone-title" style="margin-top:2.5rem;"><i class="fas fa-check-double"></i> Recently completed</h2>
+   <h2 class="zone-title mt4"><i class="fas fa-check-double"></i> Recently completed</h2>
    <div class="ticket-grid">
    <?php while($o=mysqli_fetch_assoc($complete_orders)): ?>
       <div class="ticket-card parcel complete">
@@ -106,6 +106,5 @@ $complete_orders = mysqli_query($conn,"SELECT o.* FROM `parcel_orders` o WHERE o
 </section>
 
 <?php include 'footer.php'; ?>
-<script src="js/script.js"></script>
 </body>
 </html>

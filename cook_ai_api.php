@@ -1,6 +1,6 @@
 <?php
 // ============================================================
-//  Spice Garden — Cook AI API
+//  DineFlow — Cook AI API
 //  Returns live kitchen data for AI bot
 // ============================================================
 include 'config.php';
@@ -63,7 +63,7 @@ $oldest = mysqli_fetch_assoc(mysqli_query($conn,"SELECT item_name, added_at FROM
 $oldest_msg = $oldest ? $oldest['item_name'].' (waiting '.round((time()-strtotime($oldest['added_at']))/60).' mins)' : 'None';
 
 $data = "
-=== SPICE GARDEN KITCHEN — LIVE DATA ===
+===  DINEFLOW KITCHEN — LIVE DATA ===
 Time: ".date('h:i A')." | Date: ".date('d M Y')."
 
 TABLE ORDERS WAITING (".count($t_waiting)." items):

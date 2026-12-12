@@ -1,9 +1,5 @@
 <?php
-// ============================================================
-//  Spice Garden — Admin AI API
-//  Fetches real DB data + calls Groq browser-side via this PHP
-//  Called by admin_ai_widget.php
-// ============================================================
+//git test
 include 'config.php';
 session_start();
 if(!isset($_SESSION['admin_id'])){ echo json_encode(['error'=>'Unauthorized']); exit; }
@@ -86,7 +82,7 @@ $co_all   = mysqli_fetch_assoc(mysqli_query($conn,"SELECT SUM(subtotal) as rev F
 
 // Build data summary for AI
 $data_summary = "
-=== SPICE GARDEN RESTAURANT — LIVE DATA ===
+=== DineFlow RESTAURANT — LIVE DATA ===
 Date: ".date('d M Y')." | Time: ".date('h:i A')."
 
 EARNINGS:
@@ -131,4 +127,4 @@ WAITING CUSTOMERS: ".$waiting."
 ";
 
 echo json_encode(['data' => $data_summary]);
-?>
+?> 

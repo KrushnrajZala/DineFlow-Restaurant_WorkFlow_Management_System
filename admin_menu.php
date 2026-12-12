@@ -1,4 +1,5 @@
 <?php
+//git test
 include 'config.php';
 session_start();
 if(!isset($_SESSION['admin_id'])){ header('location:admin_login.php'); exit; }
@@ -78,10 +79,10 @@ while($c = mysqli_fetch_assoc($cat_rows)) $filter_cats[] = $c['category'];
       </div>
    </div>
 
-   <button type="button" class="btn" onclick="toggleForm('add-menu-form')" style="margin-bottom:1.5rem;"><i class="fas fa-plus"></i> Add Menu Item</button>
-   <div id="add-menu-form" class="add-item-form" style="max-width:56rem;margin-bottom:2rem;">
+   <button type="button" class="btn mb3" onclick="toggleForm('add-menu-form')"><i class="fas fa-plus"></i> Add Menu Item</button>
+   <div id="add-menu-form" class="add-item-form mb4 mw-l">
       <form method="post">
-         <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;">
+         <div class="g-2">
             <div class="form-group">
                <label>Item name</label>
                <input type="text" name="name" required placeholder="e.g. Paneer Butter Masala">
@@ -101,7 +102,7 @@ while($c = mysqli_fetch_assoc($cat_rows)) $filter_cats[] = $c['category'];
                <input type="number" name="cooking_time" value="15" min="1" required>
             </div>
          </div>
-         <button type="submit" name="add_item" class="btn" style="margin-top:1rem;"><i class="fas fa-save"></i> Save dish</button>
+         <button type="submit" name="add_item" class="btn mt2"><i class="fas fa-save"></i> Save dish</button>
       </form>
    </div>
 
@@ -119,7 +120,7 @@ while($c = mysqli_fetch_assoc($cat_rows)) $filter_cats[] = $c['category'];
    while($item = mysqli_fetch_assoc($items)):
    ?>
       <div class="box menu-admin-card" data-category="<?php echo htmlspecialchars($item['category']); ?>" data-name="<?php echo htmlspecialchars($item['name']); ?>">
-         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+         <div class="flex ai-s jc-b g2">
             <h3 class="name"><?php echo htmlspecialchars($item['name']); ?></h3>
             <?php if($item['is_available']): ?>
                <span class="badge success">Available</span>
@@ -127,44 +128,44 @@ while($c = mysqli_fetch_assoc($cat_rows)) $filter_cats[] = $c['category'];
                <span class="badge danger">Off</span>
             <?php endif; ?>
          </div>
-         <p style="margin:.4rem 0 .8rem;font-size:1.25rem;color:var(--text-muted);">
+         <p class="fs1 c-mute">
             <i class="fas fa-tag"></i> <?php echo htmlspecialchars($item['category']); ?>
             &nbsp;·&nbsp;
             <i class="fas fa-clock"></i> <?php echo (int)$item['cooking_time']; ?> min
          </p>
          <div class="price">₹<?php echo number_format($item['price'], 2); ?></div>
 
-         <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem;">
+         <div class="flex wrap g1 mt2">
             <button type="button" class="option-btn" onclick="toggleForm('edit-menu-<?php echo $item['id']; ?>')"><i class="fas fa-edit"></i> Edit</button>
-            <form method="post" class="swal-confirm" data-msg="Delete this item?" style="display:inline;">
+            <form method="post" class="swal-confirm inline" data-msg="Delete this item?">
                <input type="hidden" name="menu_id" value="<?php echo $item['id']; ?>">
-               <button type="submit" name="delete_item" class="delete-btn" style="margin:0;"><i class="fas fa-trash"></i></button>
+               <button type="submit" name="delete_item" class="delete-btn m0"><i class="fas fa-trash"></i></button>
             </form>
          </div>
 
-         <div id="edit-menu-<?php echo $item['id']; ?>" class="add-item-form" style="margin-top:1rem;">
+         <div id="edit-menu-<?php echo $item['id']; ?>" class="add-item-form mt2">
             <form method="post">
                <input type="hidden" name="menu_id" value="<?php echo $item['id']; ?>">
-               <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
-                  <div class="form-group" style="margin:0;">
+               <div class="g-2">
+                  <div class="form-group m0">
                      <label>Name</label>
                      <input type="text" name="name" value="<?php echo htmlspecialchars($item['name']); ?>" required>
                   </div>
-                  <div class="form-group" style="margin:0;">
+                  <div class="form-group m0">
                      <label>Price</label>
                      <input type="number" name="price" step="0.01" value="<?php echo $item['price']; ?>" required>
                   </div>
-                  <div class="form-group" style="margin:0;">
+                  <div class="form-group m0">
                      <label>Category</label>
                      <select name="category">
                         <?php foreach($categories as $c) echo '<option value="'.htmlspecialchars($c).'"'.($c==$item['category']?' selected':'').'>'.htmlspecialchars($c).'</option>'; ?>
                      </select>
                   </div>
-                  <div class="form-group" style="margin:0;">
+                  <div class="form-group m0">
                      <label>Cook time</label>
                      <input type="number" name="cooking_time" value="<?php echo (int)$item['cooking_time']; ?>" min="1">
                   </div>
-                  <div class="form-group" style="margin:0;">
+                  <div class="form-group m0">
                      <label>Status</label>
                      <select name="is_available">
                         <option value="1" <?php echo $item['is_available']?'selected':''; ?>>Available</option>
@@ -172,7 +173,7 @@ while($c = mysqli_fetch_assoc($cat_rows)) $filter_cats[] = $c['category'];
                      </select>
                   </div>
                </div>
-               <button type="submit" name="update_item" class="btn" style="margin-top:1rem;"><i class="fas fa-save"></i> Save</button>
+               <button type="submit" name="update_item" class="btn mt2"><i class="fas fa-save"></i> Save</button>
             </form>
          </div>
       </div>
@@ -181,6 +182,5 @@ while($c = mysqli_fetch_assoc($cat_rows)) $filter_cats[] = $c['category'];
 </section>
 
 <?php include 'footer.php'; ?>
-<script src="js/script.js"></script>
 </body>
 </html>

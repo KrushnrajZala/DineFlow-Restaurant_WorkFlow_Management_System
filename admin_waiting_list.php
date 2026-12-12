@@ -12,7 +12,7 @@ $waiting = mysqli_query($conn,"SELECT * FROM `waiting_list` ORDER BY added_at");
 <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>Waiting List - Admin - Spice Garden</title>
+   <title>Waiting List - Admin - DineFlow</title>
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
    <link rel="stylesheet" href="css/style.css">
    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -24,7 +24,7 @@ $waiting = mysqli_query($conn,"SELECT * FROM `waiting_list` ORDER BY added_at");
    <div class="page-head"><span class="page-kicker"><i class="fas fa-layer-group"></i> Admin</span><h1>Waiting List</h1></div>
 
    <div class="bento-grid cols-3">
-      <div class="stat-box" style="border-color:#f59e0b;"><i class="fas fa-users" style="color:#f59e0b;"></i><h3 style="color:#f59e0b;"><?php echo $total; ?></h3><p>Groups Waiting</p></div>
+      <div class="stat-box bc-amber"><i class="fas fa-users c-amber"></i><h3 class="c-amber"><?php echo $total; ?></h3><p>Groups Waiting</p></div>
       <div class="stat-box"><i class="fas fa-user-friends"></i><h3><?php echo $total_p; ?></h3><p>Total People</p></div>
    </div>
 
@@ -53,6 +53,5 @@ $waiting = mysqli_query($conn,"SELECT * FROM `waiting_list` ORDER BY added_at");
 </section>
 
 <?php include 'footer.php'; ?>
-<script src="js/script.js"></script>
 </body>
 </html>

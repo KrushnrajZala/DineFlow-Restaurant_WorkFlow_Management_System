@@ -2,102 +2,93 @@
 include 'config.php';
 session_start();
 
-// Detect which role is logged in
-$role = '';
-$header_file = '';
-$page_title  = '';
+/* ---------- 1. Check who is logged in ---------- */
 if(isset($_SESSION['admin_id'])){
-   $role = 'admin'; $header_file = 'admin_header.php';
+   $role = 'admin';
 } elseif(isset($_SESSION['waiter_id'])){
-   $role = 'waiter'; $header_file = 'waiter_header.php';
+   $role = 'waiter';
 } elseif(isset($_SESSION['cook_id'])){
-   $role = 'cook'; $header_file = 'cook_header.php';
+   $role = 'cook';
 } else {
    header('location:index.php'); exit;
 }
+$header_file = $role.'_header.php';
 
-// Filter
-$filter = isset($_GET['filter']) ? $_GET['filter'] : 'all';   // all / table / parcel
-$period = isset($_GET['period']) ? $_GET['period'] : 'all';   // all / today / week / month
+/* ---------- 2. Read filters (only allowed values) ---------- */
+$filter = $_GET['filter'] ?? 'all';   // all / table / parcel
+$period = $_GET['period'] ?? 'all';   // all / today / week / month
+if(!in_array($filter, ['all','table','parcel']))        $filter = 'all';
+if(!in_array($period, ['all','today','week','month']))  $period = 'all';
 
-// Build date condition
-$date_cond = '';
-if($period == 'today')  $date_cond = "AND DATE(added_at) = CURDATE()";
-if($period == 'week')   $date_cond = "AND added_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)";
-if($period == 'month')  $date_cond = "AND added_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)";
+/* ---------- 3. Helper functions ---------- */
 
-// Build source query based on filter
-// NOTE: We UNION both active orders AND complete_orders (billed/history)
-// so popular menu is always accurate even after bills are printed
-if($filter == 'table'){
-   $sql = "SELECT item_name, menu_id, SUM(total_qty) as total_qty, SUM(order_count) as order_count,
-           SUM(revenue) as revenue FROM (
-              SELECT item_name, menu_id, SUM(quantity) as total_qty, COUNT(*) as order_count, SUM(price*quantity) as revenue
-              FROM `table_orders` WHERE 1 $date_cond GROUP BY menu_id, item_name
-              UNION ALL
-              SELECT item_name, menu_id, SUM(quantity) as total_qty, COUNT(*) as order_count, SUM(subtotal) as revenue
-              FROM `complete_orders` WHERE order_type='table' $date_cond GROUP BY menu_id, item_name
-           ) combined GROUP BY menu_id, item_name ORDER BY total_qty DESC";
-} elseif($filter == 'parcel'){
-   $sql = "SELECT item_name, menu_id, SUM(total_qty) as total_qty, SUM(order_count) as order_count,
-           SUM(revenue) as revenue FROM (
-              SELECT item_name, menu_id, SUM(quantity) as total_qty, COUNT(*) as order_count, SUM(price*quantity) as revenue
-              FROM `parcel_orders` WHERE 1 $date_cond GROUP BY menu_id, item_name
-              UNION ALL
-              SELECT item_name, menu_id, SUM(quantity) as total_qty, COUNT(*) as order_count, SUM(subtotal) as revenue
-              FROM `complete_orders` WHERE order_type='parcel' $date_cond GROUP BY menu_id, item_name
-           ) combined GROUP BY menu_id, item_name ORDER BY total_qty DESC";
-} else {
-   // Combined — all types, active + billed history
-   $sql = "SELECT item_name, menu_id, SUM(total_qty) as total_qty, SUM(order_count) as order_count,
-           SUM(revenue) as revenue FROM (
-              SELECT item_name, menu_id, SUM(quantity) as total_qty, COUNT(*) as order_count, SUM(price*quantity) as revenue
-              FROM `table_orders` WHERE 1 $date_cond GROUP BY menu_id, item_name
-              UNION ALL
-              SELECT item_name, menu_id, SUM(quantity) as total_qty, COUNT(*) as order_count, SUM(price*quantity) as revenue
-              FROM `parcel_orders` WHERE 1 $date_cond GROUP BY menu_id, item_name
-              UNION ALL
-              SELECT item_name, menu_id, SUM(quantity) as total_qty, COUNT(*) as order_count, SUM(subtotal) as revenue
-              FROM `complete_orders` WHERE 1 $date_cond GROUP BY menu_id, item_name
-           ) combined GROUP BY menu_id, item_name ORDER BY total_qty DESC";
+// Date condition for the given column
+function dateCondition($period, $column){
+   if($period == 'today') return "AND DATE($column) = CURDATE()";
+   if($period == 'week')  return "AND $column >= DATE_SUB(NOW(), INTERVAL 7 DAY)";
+   if($period == 'month') return "AND $column >= DATE_SUB(NOW(), INTERVAL 30 DAY)";
+   return '';
 }
 
-$result = mysqli_query($conn, $sql);
-$items  = [];
-while($row = mysqli_fetch_assoc($result)) $items[] = $row;
+// All order rows: active orders + billed history
+function orderSource($filter, $period){
+   $active = dateCondition($period, 'added_at');    // active orders
+   $billed = dateCondition($period, 'billed_at');   // complete_orders
+   $parts  = [];
 
-$total_items = count($items);
-$total_orders = array_sum(array_column($items, 'total_qty'));
+   if($filter != 'parcel'){
+      $parts[] = "SELECT menu_id, item_name, quantity, price*quantity AS revenue
+                  FROM table_orders WHERE 1 $active";
+   }
+   if($filter != 'table'){
+      $parts[] = "SELECT menu_id, item_name, quantity, price*quantity AS revenue
+                  FROM parcel_orders WHERE 1 $active";
+   }
+   $type = $filter == 'all' ? '' : "AND order_type='$filter'";
+   $parts[] = "SELECT menu_id, item_name, quantity, subtotal AS revenue
+               FROM complete_orders WHERE 1 $type $billed";
+
+   return implode(' UNION ALL ', $parts);
+}
+
+// Run a query and return all rows
+function fetchRows($conn, $sql){
+   return mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
+}
+
+/* ---------- 4. Get data ---------- */
+$source = orderSource($filter, $period);
+
+$items = fetchRows($conn,
+   "SELECT menu_id, item_name, SUM(quantity) AS total_qty,
+           COUNT(*) AS order_count, SUM(revenue) AS revenue
+    FROM ($source) o
+    GROUP BY menu_id, item_name
+    ORDER BY total_qty DESC");
+
+$cats = fetchRows($conn,
+   "SELECT m.category, SUM(o.quantity) AS qty
+    FROM ($source) o
+    LEFT JOIN menu m ON o.menu_id = m.id
+    GROUP BY m.category
+    ORDER BY qty DESC");
+
+/* ---------- 5. Totals and popular / less popular ---------- */
+$total_items   = count($items);
+$total_orders  = array_sum(array_column($items, 'total_qty'));
 $total_revenue = array_sum(array_column($items, 'revenue'));
 
-// Split: top half = popular, bottom half = less popular
-$mid   = max(1, ceil($total_items / 2));
-$popular    = array_slice($items, 0, $mid);
+$mid          = max(1, (int)ceil($total_items / 2));
+$popular      = array_slice($items, 0, $mid);
 $less_popular = array_slice($items, $mid);
 
-// Category breakdown — includes billed history
-$cat_sql = "SELECT category, SUM(t.total_qty) as qty FROM (
-   SELECT o.item_name, m.category, SUM(o.quantity) as total_qty
-   FROM table_orders o LEFT JOIN menu m ON o.menu_id=m.id WHERE 1 $date_cond GROUP BY o.menu_id
-   UNION ALL
-   SELECT o.item_name, m.category, SUM(o.quantity) as total_qty
-   FROM parcel_orders o LEFT JOIN menu m ON o.menu_id=m.id WHERE 1 $date_cond GROUP BY o.menu_id
-   UNION ALL
-   SELECT o.item_name, m.category, SUM(o.quantity) as total_qty
-   FROM complete_orders o LEFT JOIN menu m ON o.menu_id=m.id WHERE 1 $date_cond GROUP BY o.menu_id
-) t GROUP BY category ORDER BY qty DESC";
-$cat_result = mysqli_query($conn, $cat_sql);
-$cats = [];
-while($c = mysqli_fetch_assoc($cat_result)) $cats[] = $c;
-?>
-<?php
-// Chart data prep (derived from the arrays already computed above — no new queries)
-$chart_top = array_slice($items, 0, 8);
-$chartLabels  = array_map(fn($i) => $i['item_name'], $chart_top);
-$chartQty     = array_map(fn($i) => (int)$i['total_qty'], $chart_top);
-$chartRevenue = array_map(fn($i) => (float)$i['revenue'], $chart_top);
-$catLabels = array_map(fn($c) => $c['category'] ?? 'Unknown', $cats);
-$catQty    = array_map(fn($c) => (int)$c['qty'], $cats);
+/* ---------- 6. Chart data ---------- */
+$chart_top    = array_slice($items, 0, 8);
+$chartLabels  = array_column($chart_top, 'item_name');
+$chartQty     = array_map('intval', array_column($chart_top, 'total_qty'));
+$chartRevenue = array_map('floatval', array_column($chart_top, 'revenue'));
+$catLabels    = array_map(fn($c) => $c['category'] ?? 'Unknown', $cats);
+$catQty       = array_map('intval', array_column($cats, 'qty'));
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -109,17 +100,7 @@ $catQty    = array_map(fn($c) => (int)$c['qty'], $cats);
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
    <link rel="stylesheet" href="css/style.css">
    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-   <style>
-      .filter-row { display:flex;gap:.8rem;flex-wrap:wrap;margin-bottom:2.4rem;align-items:center; }
-      .filter-row .flabel { font-size:1.3rem;font-weight:700;color:var(--text-muted); }
-      .filter-row a { padding:.6rem 1.5rem;border-radius:2rem;font-size:1.3rem;font-weight:600;background:var(--bg-2);color:var(--text-muted);border:1.5px solid var(--border); }
-      .filter-row a.active { background:var(--primary);color:#fff;border-color:var(--primary); }
-      .bar-wrap { background:var(--bg-2);border-radius:2rem;height:.8rem;flex:1;overflow:hidden; }
-      .bar-fill  { height:100%;border-radius:2rem; }
-      .pop-bar   { background:linear-gradient(135deg,var(--primary),var(--primary-dark)); }
-      .less-bar  { background:linear-gradient(135deg,var(--text-light),var(--text-muted)); }
-   </style>
-</head>
+   </head>
 <body>
 <?php include $header_file; ?>
 
@@ -170,7 +151,7 @@ $catQty    = array_map(fn($c) => (int)$c['qty'], $cats);
    <!-- Charts -->
    <div class="chart-grid">
       <div class="chart-card">
-         <div class="chart-card-head"><h3><i class="fas fa-fire" style="color:var(--primary);"></i> Top Sellers — Qty vs Revenue</h3></div>
+         <div class="chart-card-head"><h3><i class="fas fa-fire c-o"></i> Top Sellers — Qty vs Revenue</h3></div>
          <canvas id="topItemsChart"></canvas>
       </div>
       <div class="chart-card">
@@ -201,13 +182,13 @@ $catQty    = array_map(fn($c) => (int)$c['qty'], $cats);
          <tr>
             <td><span class="rank-pill <?php echo $rank_class; ?>"><?php echo $rank == 1 ? '🥇' : ($rank == 2 ? '🥈' : ($rank == 3 ? '🥉' : $rank)); ?></span></td>
             <td><strong><?php echo htmlspecialchars($item['item_name']); ?></strong></td>
-            <td><strong style="font-size:1.7rem;color:var(--primary);"><?php echo number_format($item['total_qty']); ?></strong></td>
+            <td><strong class="fs4 c-o"><?php echo number_format($item['total_qty']); ?></strong></td>
             <td><?php echo number_format($item['order_count']); ?> orders</td>
             <td>₹<?php echo number_format($item['revenue'], 2); ?></td>
-            <td style="min-width:12rem;">
-               <div style="display:flex;align-items:center;gap:1rem;">
-                  <div class="bar-wrap"><div class="bar-fill pop-bar" style="width:<?php echo $pct; ?>%"></div></div>
-                  <span style="font-size:1.2rem;color:var(--text-muted);min-width:3rem;"><?php echo round($pct); ?>%</span>
+            <td>
+               <div class="flex ai-c g2">
+                  <div class="bar-wrap"><div class="bar-fill pop-bar" data-w="<?php echo $pct; ?>"></div></div>
+                  <span class="fs1 c-mute"><?php echo round($pct); ?>%</span>
                </div>
             </td>
          </tr>
@@ -234,16 +215,16 @@ $catQty    = array_map(fn($c) => (int)$c['qty'], $cats);
             $rank = $mid + $i + 1;
             $pct  = $max_qty > 0 ? ($item['total_qty'] / $max_qty * 100) : 0;
          ?>
-         <tr style="opacity:.8;">
+         <tr>
             <td><span class="rank-pill"><?php echo $rank; ?></span></td>
             <td><?php echo htmlspecialchars($item['item_name']); ?></td>
-            <td><strong style="font-size:1.7rem;color:var(--text-light);"><?php echo number_format($item['total_qty']); ?></strong></td>
+            <td><strong class="fs4 c-soft"><?php echo number_format($item['total_qty']); ?></strong></td>
             <td><?php echo number_format($item['order_count']); ?> orders</td>
             <td>₹<?php echo number_format($item['revenue'], 2); ?></td>
-            <td style="min-width:12rem;">
-               <div style="display:flex;align-items:center;gap:1rem;">
-                  <div class="bar-wrap"><div class="bar-fill less-bar" style="width:<?php echo $pct; ?>%"></div></div>
-                  <span style="font-size:1.2rem;color:var(--text-muted);min-width:3rem;"><?php echo round($pct); ?>%</span>
+            <td>
+               <div class="flex ai-c g2">
+                  <div class="bar-wrap"><div class="bar-fill less-bar" data-w="<?php echo $pct; ?>"></div></div>
+                  <span class="fs1 c-mute"><?php echo round($pct); ?>%</span>
                </div>
             </td>
          </tr>
@@ -272,7 +253,7 @@ $catQty    = array_map(fn($c) => (int)$c['qty'], $cats);
       <div class="b-icon"><i class="fas fa-tag"></i></div>
       <div class="b-value"><?php echo number_format($cat['qty']); ?></div>
       <div class="b-label"><?php echo htmlspecialchars($cat['category'] ?? 'Unknown'); ?></div>
-      <div class="bar-wrap" style="margin-top:1rem;"><div class="bar-fill pop-bar" style="width:<?php echo $cpct; ?>%;"></div></div>
+      <div class="bar-wrap mt2"><div class="bar-fill pop-bar" data-w="<?php echo $cpct; ?>"></div></div>
    </div>
    <?php } ?>
    </div>
@@ -282,7 +263,6 @@ $catQty    = array_map(fn($c) => (int)$c['qty'], $cats);
 </section>
 
 <?php include 'footer.php'; ?>
-<script src="js/script.js"></script>
 <?php if($total_items > 0): ?>
 <script>
 new Chart(document.getElementById('topItemsChart'), {

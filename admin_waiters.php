@@ -64,23 +64,23 @@ $waiters = mysqli_query($conn,"SELECT * FROM `waiters` ORDER BY id DESC");
       </div>
    </div>
 
-   <button type="button" class="btn" onclick="toggleForm('add-waiter-form')" style="margin-bottom:1.5rem;"><i class="fas fa-plus"></i> Add waiter</button>
-   <div id="add-waiter-form" class="add-item-form" style="max-width:52rem;margin-bottom:2rem;">
+   <button type="button" class="btn mb3" onclick="toggleForm('add-waiter-form')"><i class="fas fa-plus"></i> Add waiter</button>
+   <div id="add-waiter-form" class="add-item-form mb4 mw-l">
       <form method="post">
-         <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;">
+         <div class="g-2">
             <div class="form-group"><label>Name</label><input type="text" name="name" required></div>
             <div class="form-group"><label>Email</label><input type="email" name="email" required></div>
             <div class="form-group"><label>Password</label><input type="text" name="password" required></div>
             <div class="form-group"><label>Phone</label><input type="text" name="phone"></div>
          </div>
-         <button type="submit" name="add_waiter" class="btn" style="margin-top:1rem;"><i class="fas fa-save"></i> Save waiter</button>
+         <button type="submit" name="add_waiter" class="btn mt2"><i class="fas fa-save"></i> Save waiter</button>
       </form>
    </div>
 
    <div class="box-container">
    <?php while($w = mysqli_fetch_assoc($waiters)): ?>
       <div class="box">
-         <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+         <div class="flex ai-s jc-b">
             <h3 class="name"><?php echo htmlspecialchars($w['name']); ?></h3>
             <?php if(!empty($w['is_online'])): ?>
                <span class="badge success">Online</span>
@@ -88,13 +88,13 @@ $waiters = mysqli_query($conn,"SELECT * FROM `waiters` ORDER BY id DESC");
                <span class="badge danger">Offline</span>
             <?php endif; ?>
          </div>
-         <p style="font-size:1.3rem;color:var(--text-muted);margin:.5rem 0;">
+         <p class="fs2 c-mute">
             <i class="fas fa-envelope"></i> <?php echo htmlspecialchars($w['email']); ?><br>
             <?php if(!empty($w['phone'])): ?><i class="fas fa-phone"></i> <?php echo htmlspecialchars($w['phone']); ?><?php endif; ?>
          </p>
          <form method="post" class="swal-confirm" data-msg="Remove waiter <?php echo htmlspecialchars($w['name'], ENT_QUOTES); ?>?">
             <input type="hidden" name="waiter_id" value="<?php echo $w['id']; ?>">
-            <button type="submit" name="delete_waiter" class="delete-btn" style="margin:0;"><i class="fas fa-trash"></i> Remove</button>
+            <button type="submit" name="delete_waiter" class="delete-btn m0"><i class="fas fa-trash"></i> Remove</button>
          </form>
       </div>
    <?php endwhile; ?>
@@ -102,6 +102,5 @@ $waiters = mysqli_query($conn,"SELECT * FROM `waiters` ORDER BY id DESC");
 </section>
 
 <?php include 'footer.php'; ?>
-<script src="js/script.js"></script>
 </body>
 </html>

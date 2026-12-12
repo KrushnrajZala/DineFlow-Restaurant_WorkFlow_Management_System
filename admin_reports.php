@@ -25,7 +25,7 @@ $reports   = mysqli_query($conn,"SELECT * FROM `reports` $where ORDER BY created
 <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>Reports - Admin - Spice Garden</title>
+   <title>Reports - Admin -DineFlow</title>
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
    <link rel="stylesheet" href="css/style.css">
    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -38,9 +38,9 @@ $reports   = mysqli_query($conn,"SELECT * FROM `reports` $where ORDER BY created
    <div class="page-head"><span class="page-kicker"><i class="fas fa-layer-group"></i> Admin</span><h1>Staff Reports</h1></div>
 
    <div class="bento-grid cols-3">
-      <div class="stat-box" style="border-color:#ef4444;">
-         <i class="fas fa-flag" style="color:#ef4444;"></i>
-         <h3 style="color:#ef4444;"><?php echo $unreplied; ?></h3>
+      <div class="stat-box bc-red">
+         <i class="fas fa-flag c-red"></i>
+         <h3 class="c-red"><?php echo $unreplied; ?></h3>
          <p>Unreplied Reports</p>
       </div>
       <div class="stat-box">
@@ -51,20 +51,20 @@ $reports   = mysqli_query($conn,"SELECT * FROM `reports` $where ORDER BY created
    </div>
 
    <!-- Filter -->
-   <div style="margin-bottom:2rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
-      <span style="font-size:1.6rem;color:#6366f1;">Filter:</span>
-      <a href="?filter=all"    class="<?php echo $filter=='all'?'btn':'option-btn'; ?>" style="margin:0;padding:.6rem 1.5rem;"><i class="fas fa-list"></i> All</a>
-      <a href="?filter=waiter" class="<?php echo $filter=='waiter'?'btn':'option-btn'; ?>" style="margin:0;padding:.6rem 1.5rem;"><i class="fas fa-user"></i> Waiter</a>
-      <a href="?filter=cook"   class="<?php echo $filter=='cook'?'btn':'option-btn'; ?>" style="margin:0;padding:.6rem 1.5rem;"><i class="fas fa-fire"></i> Cook</a>
+   <div class="flex wrap ai-c g2 mb4">
+      <span class="fs3 c-o">Filter:</span>
+      <a href="?filter=all"    class="<?php echo $filter=='all'?'btn':'option-btn'; ?> m0"><i class="fas fa-list"></i> All</a>
+      <a href="?filter=waiter" class="<?php echo $filter=='waiter'?'btn':'option-btn'; ?> m0"><i class="fas fa-user"></i> Waiter</a>
+      <a href="?filter=cook"   class="<?php echo $filter=='cook'?'btn':'option-btn'; ?> m0"><i class="fas fa-fire"></i> Cook</a>
    </div>
 
    <?php if(mysqli_num_rows($reports) > 0): while($r=mysqli_fetch_assoc($reports)): ?>
-   <div style="background:#f8f9ff;border:1px solid <?php echo $r['admin_reply'] ? 'rgba(46,204,113,0.3)' : 'rgba(231,76,60,0.3)'; ?>;border-radius:1rem;padding:2rem;margin-bottom:1.5rem;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+   <div class="report-card <?php echo $r['admin_reply'] ? 'is-done' : 'is-open'; ?>">
+      <div class="flex wrap ai-s jc-b g2 mb2">
          <div>
-            <h4 style="font-size:1.8rem;color:#6366f1;"><?php echo $r['subject']; ?></h4>
-            <p style="font-size:1.3rem;color:#9ca3af;margin-top:.3rem;">
-               <span style="color:<?php echo $r['sender_type']=='waiter'?'#6366f1':'#f59e0b'; ?>;">
+            <h4 class="fs4 c-o"><?php echo $r['subject']; ?></h4>
+            <p class="mt0 fs2 c-soft">
+               <span class="<?php echo $r['sender_type']=='waiter'?'c-o':'c-amber'; ?>">
                   <i class="fas fa-<?php echo $r['sender_type']=='waiter'?'user':'fire'; ?>"></i>
                   <?php echo ucfirst($r['sender_type']); ?>: <?php echo $r['sender_name']; ?>
                </span>
@@ -74,32 +74,32 @@ $reports   = mysqli_query($conn,"SELECT * FROM `reports` $where ORDER BY created
          <span class="item-status status-<?php echo $r['status']=='pending'?'waiting':($r['status']=='working'?'cooking':'complete'); ?>"><?php echo ucfirst($r['status']); ?></span>
       </div>
 
-      <p style="font-size:1.5rem;color:#1a1a2e;background:#f8f9ff;padding:1.2rem;border-radius:.5rem;margin-bottom:1.5rem;"><?php echo $r['message']; ?></p>
+      <p class="note"><?php echo $r['message']; ?></p>
 
       <?php if($r['admin_reply']): ?>
-      <div style="background:#d1fae5;border-left:3px solid #10b981;padding:1rem 1.5rem;border-radius:0 .5rem .5rem 0;margin-bottom:1rem;">
-         <p style="font-size:1.3rem;color:#10b981;font-weight:600;"><i class="fas fa-reply"></i> Your Reply:</p>
-         <p style="font-size:1.4rem;color:#1a1a2e;margin-top:.5rem;"><?php echo $r['admin_reply']; ?></p>
+      <div class="reply ok mb3">
+         <p class="fw6 fs2 c-green"><i class="fas fa-reply"></i> Your Reply:</p>
+         <p class="mt1 fs2 c-ink"><?php echo $r['admin_reply']; ?></p>
       </div>
       <?php endif; ?>
 
       <!-- Reply Form -->
-      <button class="option-btn" style="margin-bottom:1rem;" onclick="toggleForm('reply-<?php echo $r['id']; ?>')">
+      <button class="option-btn mb2" onclick="toggleForm('reply-<?php echo $r['id']; ?>')">
          <i class="fas fa-reply"></i> <?php echo $r['admin_reply'] ? 'Edit Reply' : 'Reply'; ?>
       </button>
-      <div id="reply-<?php echo $r['id']; ?>" style="display:none;">
+      <div id="reply-<?php echo $r['id']; ?>" class="toggle-box">
          <form method="post">
             <input type="hidden" name="report_id" value="<?php echo $r['id']; ?>">
-            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;margin-top:1rem;">
-               <textarea name="admin_reply" placeholder="Write your reply..." style="flex:3;min-width:20rem;padding:1rem;background:#f8f9ff;color:#1a1a2e;border:1.5px solid #e8eaf6;border-radius:.9rem;font-size:1.4rem;min-height:8rem;resize:vertical;font-family:'Plus Jakarta Sans',sans-serif;"><?php echo $r['admin_reply']; ?></textarea>
-               <div style="flex:1;min-width:15rem;">
-                  <label style="font-size:1.4rem;color:#6b7280;display:block;margin-bottom:.5rem;">Update Status</label>
-                  <select name="status" style="width:100%;padding:.8rem;background:#f8f9ff;color:#1a1a2e;border:1.5px solid #6366f1;border-radius:.8rem;font-size:1.4rem;margin-bottom:.8rem;cursor:pointer;">
+            <div class="flex wrap ai-e g2 mt2">
+               <textarea name="admin_reply" placeholder="Write your reply..." class="f3 mw-in"><?php echo $r['admin_reply']; ?></textarea>
+               <div class="f1 mw-in">
+                  <label class="block mb1 fs2 c-mute">Update Status</label>
+                  <select name="status" class="mb1">
                      <option value="pending"  <?php echo $r['status']=='pending'?'selected':''; ?>>Pending</option>
                      <option value="working"  <?php echo $r['status']=='working'?'selected':''; ?>>Working</option>
                      <option value="complete" <?php echo $r['status']=='complete'?'selected':''; ?>>Complete</option>
                   </select>
-                  <button name="reply_report" class="btn" style="width:100%;margin:0;"><i class="fas fa-paper-plane"></i> Send Reply</button>
+                  <button name="reply_report" class="btn m0 w100"><i class="fas fa-paper-plane"></i> Send Reply</button>
                </div>
             </div>
          </form>
@@ -111,6 +111,5 @@ $reports   = mysqli_query($conn,"SELECT * FROM `reports` $where ORDER BY created
 </section>
 
 <?php include 'footer.php'; ?>
-<script src="js/script.js"></script>
 </body>
 </html>

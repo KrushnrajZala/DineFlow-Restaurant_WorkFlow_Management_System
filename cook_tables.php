@@ -67,7 +67,7 @@ $complete_orders = mysqli_query($conn,"SELECT o.*, tb.table_number FROM `table_o
       <div class="bento-tile"><div class="b-icon"><i class="fas fa-hourglass"></i></div><div class="b-value"><?php echo (int)$scheduled_count; ?></div><div class="b-label">Scheduled later</div></div>
    </div>
 
-   <div class="filter-bar" style="margin-bottom:1.5rem;">
+   <div class="filter-bar mb3">
       <a href="?sort=time" class="filter-chip <?php echo $sort=='time'?'active':''; ?>">By time</a>
       <a href="?sort=table" class="filter-chip <?php echo $sort=='table'?'active':''; ?>">By table</a>
    </div>
@@ -95,15 +95,15 @@ $complete_orders = mysqli_query($conn,"SELECT o.*, tb.table_number FROM `table_o
                <option value="cooking" <?php echo $o['status']=='cooking'?'selected':''; ?>>Cooking</option>
                <option value="complete" <?php echo $o['status']=='complete'?'selected':''; ?>>Complete</option>
             </select>
-            <button type="submit" name="update_status" class="option-btn" style="margin:0;"><i class="fas fa-sync"></i></button>
-            <button type="submit" name="food_ready" class="btn" style="margin:0;"><i class="fas fa-bell"></i> Ready</button>
+            <button type="submit" name="update_status" class="option-btn m0"><i class="fas fa-sync"></i></button>
+            <button type="submit" name="food_ready" class="btn m0"><i class="fas fa-bell"></i> Ready</button>
          </form>
       </div>
    <?php endwhile; ?>
    </div>
    <?php endif; ?>
 
-   <h2 class="zone-title" style="margin-top:2.5rem;"><i class="fas fa-check-double"></i> Recently completed</h2>
+   <h2 class="zone-title mt4"><i class="fas fa-check-double"></i> Recently completed</h2>
    <div class="ticket-grid">
    <?php while($o=mysqli_fetch_assoc($complete_orders)): ?>
       <div class="ticket-card complete">
@@ -118,6 +118,5 @@ $complete_orders = mysqli_query($conn,"SELECT o.*, tb.table_number FROM `table_o
 </section>
 
 <?php include 'footer.php'; ?>
-<script src="js/script.js"></script>
 </body>
 </html>

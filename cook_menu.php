@@ -69,7 +69,7 @@ while($c = mysqli_fetch_assoc($cat_rows)) $filter_cats[] = $c['category'];
    <div class="box-container">
    <?php while($item = mysqli_fetch_assoc($items)): ?>
       <div class="box" data-category="<?php echo htmlspecialchars($item['category']); ?>" data-name="<?php echo htmlspecialchars($item['name']); ?>">
-         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+         <div class="flex ai-s jc-b g2">
             <h3 class="name"><?php echo htmlspecialchars($item['name']); ?></h3>
             <?php if($item['is_available']): ?>
                <span class="badge success">Available</span>
@@ -77,16 +77,16 @@ while($c = mysqli_fetch_assoc($cat_rows)) $filter_cats[] = $c['category'];
                <span class="badge danger">Off</span>
             <?php endif; ?>
          </div>
-         <p style="margin:.4rem 0 .8rem;font-size:1.25rem;color:var(--text-muted);">
+         <p class="fs1 c-mute">
             <i class="fas fa-tag"></i> <?php echo htmlspecialchars($item['category']); ?>
             &nbsp;·&nbsp;
             <i class="fas fa-clock"></i> <?php echo (int)$item['cooking_time']; ?> min
          </p>
          <div class="price">₹<?php echo number_format($item['price'], 2); ?></div>
-         <form method="post" style="margin-top:1.2rem;">
+         <form method="post" class="mt2">
             <input type="hidden" name="menu_id" value="<?php echo $item['id']; ?>">
             <input type="hidden" name="current" value="<?php echo $item['is_available']; ?>">
-            <button type="submit" name="toggle_available" class="<?php echo $item['is_available']?'delete-btn':'btn'; ?>" style="margin:0;">
+            <button type="submit" name="toggle_available" class="<?php echo $item['is_available']?'delete-btn':'btn'; ?> m0">
                <?php echo $item['is_available'] ? '<i class="fas fa-ban"></i> Disable' : '<i class="fas fa-check"></i> Enable'; ?>
             </button>
          </form>
@@ -96,6 +96,5 @@ while($c = mysqli_fetch_assoc($cat_rows)) $filter_cats[] = $c['category'];
 </section>
 
 <?php include 'footer.php'; ?>
-<script src="js/script.js"></script>
 </body>
 </html>

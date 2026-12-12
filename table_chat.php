@@ -13,6 +13,7 @@ if(isset($_SESSION['admin_id'])){
 }
 
 $tables = mysqli_query($conn,"SELECT * FROM `tables` ORDER BY table_number ASC");
+$total_rows = mysqli_num_rows($tables);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -22,7 +23,7 @@ $tables = mysqli_query($conn,"SELECT * FROM `tables` ORDER BY table_number ASC")
    <title>Table Chat - DineFlow</title>
    <link rel="icon" type="image/png" href="images/favicon.png">
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-   <link rel="stylesheet" href="css/style.css">
+   <link rel="stylesheet" href="css/style.css?v=<?php echo filemtime(__DIR__.'/css/style.css'); ?>">
    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
@@ -33,138 +34,90 @@ else include 'cook_header.php';
 ?>
 
 <section>
-   <div class="page-head">
-      <span class="page-kicker"><i class="fas fa-comments"></i> Table Chat</span>
-      <h1>Table conversations</h1>
-      <p class="page-date">Click a table to see full order and chat. Collapsed shows total only.</p>
-   </div>
+   <div class="chat-app" id="chatApp">
 
-   <div class="chat-grid">
-   <?php while($tb = mysqli_fetch_assoc($tables)):
-      $tid = (int)$tb['id'];
-      $tnum = (int)$tb['table_number'];
-      $free = (int)$tb['is_available'];
-      $orders = mysqli_query($conn,"SELECT * FROM `table_orders` WHERE table_id='$tid' ORDER BY added_at");
-      $cnt = mysqli_num_rows($orders);
-      $tot_r = mysqli_fetch_assoc(mysqli_query($conn,"SELECT SUM(price*quantity) as t FROM `table_orders` WHERE table_id='$tid'"));
-      $total = $tot_r['t'] ?? 0;
-      $status = $free ? 'Available' : 'Occupied';
-   ?>
-   <div class="order-chat-card" id="tchat-<?php echo $tid; ?>">
-      <div class="order-chat-head" onclick="toggleOrderChat('tchat-<?php echo $tid; ?>')">
-         <div>
-            <h3><i class="fas fa-chair"></i> Table <?php echo $tnum; ?></h3>
-            <p class="och-meta">
-               <span class="badge <?php echo $free?'success':'warning'; ?>"><?php echo $status; ?></span>
-               · <?php echo $cnt; ?> items · <strong>₹<?php echo number_format($total,2); ?></strong>
-            </p>
-         </div>
-         <i class="fas fa-chevron-down och-caret"></i>
-      </div>
-
-      <div class="order-chat-body">
-         <div class="och-orders">
-            <h4><i class="fas fa-utensils"></i> Order items</h4>
-            <?php if($cnt > 0):
-               mysqli_data_seek($orders, 0);
-               while($o = mysqli_fetch_assoc($orders)): ?>
-            <div class="item-row">
-               <span class="item-name"><?php echo htmlspecialchars($o['item_name']); ?> ×<?php echo (int)$o['quantity']; ?></span>
-               <span class="badge status-<?php echo $o['status']; ?>"><?php echo ucfirst($o['status']); ?></span>
-               <span class="item-price">₹<?php echo number_format($o['price']*$o['quantity'],2); ?></span>
-            </div>
-            <?php endwhile; else: ?>
-            <p class="och-empty">No items on this table</p>
-            <?php endif; ?>
+      <!-- LEFT: conversation -->
+      <div class="chat-pane" id="chatPane">
+         <div class="chat-empty">
+            <i class="fas fa-comments"></i>
+            <h3>Select a table</h3>
+            <p>Choose a table from the list to read and send messages.</p>
          </div>
 
-         <div class="och-chat">
-            <h4><i class="fas fa-comments"></i> Messages</h4>
-            <div class="chat-messages" id="msgs-<?php echo $tid; ?>">
-               <div class="no-msgs"><i class="fas fa-comment-slash"></i> Loading…</div>
+         <div class="chat-live">
+            <div class="chat-top">
+               <button type="button" class="chat-back" onclick="closeChat()" aria-label="Back"><i class="fas fa-arrow-left"></i></button>
+               <span class="chat-avatar" id="chatAvatar"></span>
+               <div class="chat-title"><b id="chatName"></b><small id="chatSub"></small></div>
+               <button type="button" class="chat-order-btn" id="chatOrderBtn" onclick="toggleChatOrder()"><i class="fas fa-utensils"></i> <span>Order</span></button>
             </div>
+            <div class="chat-order" id="chatOrder"></div>
+            <div class="chat-messages" id="chatMsgs"></div>
             <div class="chat-input-area">
-               <input type="text" id="inp-<?php echo $tid; ?>" placeholder="Type a message…"
-                      onkeypress="if(event.key==='Enter') sendMsg(<?php echo $tid; ?>)">
-               <button type="button" onclick="sendMsg(<?php echo $tid; ?>)"><i class="fas fa-paper-plane"></i></button>
+               <input type="text" id="chatInput" placeholder="Type a message…" autocomplete="off">
+               <button type="button" onclick="sendChat()" aria-label="Send"><i class="fas fa-paper-plane"></i></button>
             </div>
          </div>
       </div>
-   </div>
-   <?php endwhile; ?>
+
+      <!-- RIGHT: table list -->
+      <aside class="chat-list">
+         <div class="chat-list-head">
+            <h3>Tables <span><?php echo $total_rows; ?> total</span></h3>
+            <div class="chat-search"><i class="fas fa-search"></i><input type="text" id="chatSearch" placeholder="Search table…" autocomplete="off"></div>
+         </div>
+         <div class="chat-items">
+         <?php while($tb = mysqli_fetch_assoc($tables)):
+            $ref  = (int)$tb['id'];
+            $tnum = (int)$tb['table_number'];
+            $free = (int)$tb['is_available'];
+            $busy = !$free;
+            $orders = mysqli_query($conn,"SELECT * FROM `table_orders` WHERE table_id='$ref' ORDER BY added_at");
+            $cnt = mysqli_num_rows($orders);
+            $tr = mysqli_fetch_assoc(mysqli_query($conn,"SELECT SUM(price*quantity) as t FROM `table_orders` WHERE table_id='$ref'"));
+            $total = $tr['t'] ?? 0;
+            $status = $free ? 'Available' : 'Occupied';
+            $lm = mysqli_fetch_assoc(mysqli_query($conn,"SELECT message, created_at FROM `chats` WHERE type='table' AND ref_id='$ref' ORDER BY created_at DESC LIMIT 1"));
+            $last_msg  = $lm ? htmlspecialchars($lm['message']) : 'No messages yet';
+            $last_time = $lm ? date('h:i A', strtotime($lm['created_at'])) : '';
+         ?>
+            <button type="button" class="chat-item<?php echo $busy ? ' busy' : ''; ?>" data-id="<?php echo $ref; ?>"
+                    data-name="<?php echo 'Table '.$tnum; ?>" data-short="<?php echo $tnum; ?>" data-sub="<?php echo $status; ?>"
+                    data-search="<?php echo 'table '.$tnum.' '.strtolower($status); ?>" onclick="openChat(<?php echo $ref; ?>)">
+               <span class="chat-avatar"><?php echo $tnum; ?></span>
+               <span class="ci-main">
+                  <span class="ci-row"><b><?php echo 'Table '.$tnum; ?></b><small><?php echo $last_time; ?></small></span>
+                  <span class="ci-last"><?php echo $last_msg; ?></span>
+                  <span class="ci-meta"><span class="badge <?php echo $free?'success':'warning'; ?>"><?php echo $status; ?></span> · <?php echo $cnt; ?> items · <strong>₹<?php echo number_format($total,2); ?></strong></span>
+               </span>
+            </button>
+            <div class="chat-store" id="store-<?php echo $ref; ?>">
+               <h4><i class="fas fa-utensils"></i> Order items</h4>
+               <?php if($cnt > 0):
+                  mysqli_data_seek($orders, 0);
+                  while($o = mysqli_fetch_assoc($orders)): ?>
+               <div class="item-row">
+                  <span class="item-name"><?php echo htmlspecialchars($o['item_name']); ?> ×<?php echo (int)$o['quantity']; ?></span>
+                  <span class="badge status-<?php echo $o['status']; ?>"><?php echo ucfirst($o['status']); ?></span>
+                  <span class="item-price">₹<?php echo number_format($o['price']*$o['quantity'],2); ?></span>
+               </div>
+               <?php endwhile; ?>
+               <div class="chat-total"><span>Total</span><span>₹<?php echo number_format($total,2); ?></span></div>
+               <?php else: ?>
+               <p class="och-empty">No items on this table</p>
+               <?php endif; ?>
+            </div>
+         <?php endwhile; ?>
+            <div class="chat-none" id="chatNone" style="display:<?php echo $total_rows ? 'none' : 'block'; ?>">No table found</div>
+         </div>
+      </aside>
    </div>
 </section>
 
 <?php include 'footer.php'; ?>
-<script src="js/script.js"></script>
 <script>
-const MY_ROLE = '<?php echo $role; ?>';
-const MY_ID = '<?php echo $uid; ?>';
-const MY_NAME = <?php echo json_encode($uname); ?>;
-
-function toggleOrderChat(id) {
-  var el = document.getElementById(id);
-  if (!el) return;
-  el.classList.toggle('open');
-  if (el.classList.contains('open')) {
-    var tid = id.replace('tchat-','');
-    loadMsgs(tid);
-  }
-}
-
-function escHtml(s) {
-  var d = document.createElement('div');
-  d.textContent = s;
-  return d.innerHTML;
-}
-
-function loadMsgs(tid) {
-  fetch('chat_fetch.php?type=table&ref_id=' + tid)
-    .then(function(r){ return r.json(); })
-    .then(function(msgs){
-      var box = document.getElementById('msgs-' + tid);
-      if (!box) return;
-      if (!msgs || msgs.length === 0) {
-        box.innerHTML = '<div class="no-msgs"><i class="fas fa-comment-slash"></i> No messages yet</div>';
-        return;
-      }
-      box.innerHTML = '';
-      msgs.forEach(function(m){
-        var isMe = (m.role === MY_ROLE && String(m.user_id) === String(MY_ID));
-        var time = new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-        var wrap = document.createElement('div');
-        wrap.className = 'msg-wrap ' + (isMe ? 'me' : 'them');
-        wrap.innerHTML = '<div class="msg-name">' + escHtml(m.user_name) + ' · ' + escHtml(m.role) + '</div>'
-          + '<div class="msg-bubble">' + escHtml(m.message) + '</div>'
-          + '<div class="msg-time">' + time + '</div>';
-        box.appendChild(wrap);
-      });
-      box.scrollTop = box.scrollHeight;
-    })
-    .catch(function(){
-      var box = document.getElementById('msgs-' + tid);
-      if (box) box.innerHTML = '<div class="no-msgs">Could not load messages</div>';
-    });
-}
-
-function sendMsg(tid) {
-  var inp = document.getElementById('inp-' + tid);
-  var msg = (inp.value || '').trim();
-  if (!msg) return;
-  var fd = new FormData();
-  fd.append('type', 'table');
-  fd.append('ref_id', tid);
-  fd.append('message', msg);
-  fetch('chat_send.php', { method: 'POST', body: fd })
-    .then(function(r){ return r.json(); })
-    .then(function(){
-      inp.value = '';
-      loadMsgs(tid);
-    })
-    .catch(function(){
-      if (typeof Swal !== 'undefined') Swal.fire({icon:'error', title:'Send failed', text:'Try again'});
-    });
-}
+window.CHAT = { type: 'table', role: '<?php echo $role; ?>', uid: '<?php echo $uid; ?>', name: <?php echo json_encode($uname); ?> };
 </script>
+<script src="js/chat.js?v=<?php echo filemtime(__DIR__.'/js/chat.js'); ?>"></script>
 </body>
 </html>

@@ -62,10 +62,10 @@ $tables= mysqli_query($conn,"SELECT * FROM `tables` ORDER BY table_number");
       </div>
    </div>
 
-   <div class="box" style="max-width:40rem;margin-bottom:2rem;">
-      <h3><i class="fas fa-plus" style="color:var(--primary);"></i> Add table</h3>
-      <form method="post" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;margin-top:1rem;">
-         <div class="form-group" style="margin:0;min-width:12rem;">
+   <div class="box mb4 mw-s">
+      <h3><i class="fas fa-plus c-o"></i> Add table</h3>
+      <form method="post" class="flex wrap ai-e g2 mt2">
+         <div class="form-group m0">
             <label>Capacity (seats)</label>
             <input type="number" name="capacity" value="4" min="1" max="20" required>
          </div>
@@ -84,12 +84,12 @@ $tables= mysqli_query($conn,"SELECT * FROM `tables` ORDER BY table_number");
                <?php echo $free ? 'Available' : 'Occupied'; ?>
             </span>
          </div>
-         <p style="font-size:1.4rem;color:var(--text-muted);margin-bottom:1rem;">
+         <p class="mb2 fs2 c-mute">
             <i class="fas fa-users"></i> <?php echo (int)$tb['capacity']; ?> seats
          </p>
          <form method="post" class="swal-confirm" data-msg="Remove Table <?php echo (int)$tb['table_number']; ?>?">
             <input type="hidden" name="table_id" value="<?php echo $tb['id']; ?>">
-            <button type="submit" name="delete_table" class="delete-btn" style="margin:0;"><i class="fas fa-trash"></i> Remove</button>
+            <button type="submit" name="delete_table" class="delete-btn m0"><i class="fas fa-trash"></i> Remove</button>
          </form>
       </div>
    <?php endwhile; ?>
@@ -97,6 +97,5 @@ $tables= mysqli_query($conn,"SELECT * FROM `tables` ORDER BY table_number");
 </section>
 
 <?php include 'footer.php'; ?>
-<script src="js/script.js"></script>
 </body>
 </html>

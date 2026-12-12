@@ -1,4 +1,5 @@
 <?php
+//git test
 include 'config.php';
 session_start();
 if(!isset($_SESSION['admin_id'])){ header('location:admin_login.php'); exit; }
@@ -58,7 +59,7 @@ $logs         = mysqli_query($conn,"SELECT * FROM `inventory_log` ORDER BY done_
 <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>Inventory - Admin - Spice Garden</title>
+   <title>Inventory - Admin -  DineFlow</title>
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
    <link rel="stylesheet" href="css/style.css">
    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -90,23 +91,23 @@ $logs         = mysqli_query($conn,"SELECT * FROM `inventory_log` ORDER BY done_
    </div>
 
    <!-- Add Item Button -->
-   <div style="margin-bottom:2rem;">
+   <div class="mb4">
       <button class="btn" onclick="toggleForm('add-inv-form')"><i class="fas fa-plus"></i> Add New Item</button>
    </div>
 
    <!-- Add Item Form -->
-   <div id="add-inv-form" style="display:none;margin-bottom:2rem;">
+   <div id="add-inv-form" class="toggle-box mb4">
       <div class="form-container">
          <h3><i class="fas fa-plus"></i> Add New Inventory Item</h3>
          <form method="post">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem;margin-top:1.5rem;">
+            <div class="g-cards mt3">
                <div class="form-group">
                   <label>Item Name</label>
-                  <input type="text" name="item_name" required placeholder="e.g. Tomato" style="width:100%;padding:1.1rem 1.5rem;background:#f8f9ff;color:#1a1a2e;border:1.5px solid #e8eaf6;border-radius:.9rem;font-size:1.5rem;font-family:'Plus Jakarta Sans',sans-serif;">
+                  <input type="text" name="item_name" required placeholder="e.g. Tomato">
                </div>
                <div class="form-group">
                   <label>Category</label>
-                  <select name="category" style="width:100%;padding:1.1rem 1.5rem;background:#f8f9ff;color:#1a1a2e;border:1.5px solid #e8eaf6;border-radius:.9rem;font-size:1.5rem;font-family:'Plus Jakarta Sans',sans-serif;">
+                  <select name="category">
                      <option>Vegetables</option><option>Dairy</option><option>Meat</option>
                      <option>Grains</option><option>Spices</option><option>Oils</option>
                      <option>Drinks</option><option>Utilities</option><option>Other</option>
@@ -114,22 +115,22 @@ $logs         = mysqli_query($conn,"SELECT * FROM `inventory_log` ORDER BY done_
                </div>
                <div class="form-group">
                   <label>Unit</label>
-                  <select name="unit" style="width:100%;padding:1.1rem 1.5rem;background:#f8f9ff;color:#1a1a2e;border:1.5px solid #e8eaf6;border-radius:.9rem;font-size:1.5rem;font-family:'Plus Jakarta Sans',sans-serif;">
+                  <select name="unit">
                      <option>kg</option><option>litre</option><option>pcs</option>
                      <option>packet</option><option>dozen</option><option>gram</option>
                   </select>
                </div>
                <div class="form-group">
                   <label>Opening Quantity</label>
-                  <input type="number" name="quantity" step="0.01" required placeholder="0" style="width:100%;padding:1.1rem 1.5rem;background:#f8f9ff;color:#1a1a2e;border:1.5px solid #e8eaf6;border-radius:.9rem;font-size:1.5rem;font-family:'Plus Jakarta Sans',sans-serif;">
+                  <input type="number" name="quantity" step="0.01" required placeholder="0">
                </div>
                <div class="form-group">
                   <label>Min Alert Quantity</label>
-                  <input type="number" name="min_quantity" step="0.01" required placeholder="5" style="width:100%;padding:1.1rem 1.5rem;background:#f8f9ff;color:#1a1a2e;border:1.5px solid #e8eaf6;border-radius:.9rem;font-size:1.5rem;font-family:'Plus Jakarta Sans',sans-serif;">
+                  <input type="number" name="min_quantity" step="0.01" required placeholder="5">
                </div>
             </div>
-            <button type="submit" name="add_item" class="btn" style="margin-top:1.5rem;"><i class="fas fa-save"></i> Save Item</button>
-            <button type="button" class="option-btn" onclick="toggleForm('add-inv-form')" style="margin-top:1.5rem;margin-left:.5rem;"><i class="fas fa-times"></i> Cancel</button>
+            <button type="submit" name="add_item" class="btn mt3"><i class="fas fa-save"></i> Save Item</button>
+            <button type="button" class="option-btn mt3 ml1" onclick="toggleForm('add-inv-form')"><i class="fas fa-times"></i> Cancel</button>
          </form>
       </div>
    </div>
@@ -155,14 +156,13 @@ $logs         = mysqli_query($conn,"SELECT * FROM `inventory_log` ORDER BY done_
          $sr = 1;
          while($row = mysqli_fetch_assoc($items)){
             $low = ($row['quantity'] <= $row['min_quantity']);
-            $row_style = $low ? 'background:#fff5f5;' : '';
          ?>
-         <tr style="<?php echo $row_style; ?>">
+         <tr class="<?php echo $low ? 'row-low' : ''; ?>">
             <td><?php echo $sr++; ?></td>
             <td><strong><?php echo htmlspecialchars($row['item_name']); ?></strong></td>
             <td><?php echo htmlspecialchars($row['category']); ?></td>
             <td>
-               <strong style="font-size:1.7rem;color:<?php echo $low ? '#ef4444' : '#10b981'; ?>">
+               <strong class="fs4 <?php echo $low ? 'c-red' : 'c-green'; ?>">
                   <?php echo number_format($row['quantity'],2); ?>
                </strong>
             </td>
@@ -176,21 +176,21 @@ $logs         = mysqli_query($conn,"SELECT * FROM `inventory_log` ORDER BY done_
                <?php endif; ?>
             </td>
             <td><?php echo htmlspecialchars($row['updated_by']); ?></td>
-            <td style="display:flex;gap:.5rem;flex-wrap:wrap;">
+            <td class="flex wrap g1">
                <!-- Add Stock -->
-               <button class="btn" style="padding:.5rem 1rem;font-size:1.3rem;margin-top:0;"
+               <button class="btn mt0 fs2"
                   onclick="openStockModal(<?php echo $row['id']; ?>, '<?php echo addslashes($row['item_name']); ?>', 'add')">
                   <i class="fas fa-plus"></i> Add
                </button>
                <!-- Remove Stock -->
-               <button class="delete-btn" style="padding:.5rem 1rem;font-size:1.3rem;margin-top:0;"
+               <button class="delete-btn mt0 fs2"
                   onclick="openStockModal(<?php echo $row['id']; ?>, '<?php echo addslashes($row['item_name']); ?>', 'remove')">
                   <i class="fas fa-minus"></i> Remove
                </button>
                <!-- Delete -->
-               <form method="post" style="display:inline;" class="swal-confirm" data-msg="Delete this item?">
+               <form method="post" class="swal-confirm inline" data-msg="Delete this item?">
                   <input type="hidden" name="inv_id" value="<?php echo $row['id']; ?>">
-                  <button type="submit" name="delete_item" class="option-btn" style="padding:.5rem 1rem;font-size:1.3rem;margin-top:0;color:#ef4444;">
+                  <button type="submit" name="delete_item" class="option-btn btn-sm mt0 c-red">
                      <i class="fas fa-trash"></i>
                   </button>
                </form>
@@ -202,32 +202,32 @@ $logs         = mysqli_query($conn,"SELECT * FROM `inventory_log` ORDER BY done_
    </div>
 
    <!-- Stock Update Modal -->
-   <div id="stock-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:none;align-items:center;justify-content:center;">
-      <div style="background:#fff;border-radius:1.6rem;padding:3rem;width:90%;max-width:42rem;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
-         <h3 id="modal-title" style="font-size:2rem;font-weight:700;margin-bottom:2rem;color:#1a1a2e;"></h3>
+   <div id="stock-modal" class="modal">
+      <div class="modal-box">
+         <h3 id="modal-title" class="modal-title"></h3>
          <form method="post">
             <input type="hidden" name="inv_id" id="modal-inv-id">
             <input type="hidden" name="action" id="modal-action">
-            <div class="form-group" style="margin-bottom:1.5rem;">
-               <label style="font-size:1.4rem;font-weight:600;color:#374151;display:block;margin-bottom:.6rem;">Quantity</label>
+            <div class="form-group mb3">
+               <label class="block mb1 fw6 fs2 c-ink">Quantity</label>
                <input type="number" name="qty" id="modal-qty" step="0.01" required placeholder="Enter quantity"
-                  style="width:100%;padding:1.1rem 1.5rem;background:#f8f9ff;color:#1a1a2e;border:1.5px solid #e8eaf6;border-radius:.9rem;font-size:1.5rem;font-family:'Plus Jakarta Sans',sans-serif;">
+                 >
             </div>
-            <div class="form-group" style="margin-bottom:1.5rem;">
-               <label style="font-size:1.4rem;font-weight:600;color:#374151;display:block;margin-bottom:.6rem;">Note (optional)</label>
+            <div class="form-group mb3">
+               <label class="block mb1 fw6 fs2 c-ink">Note (optional)</label>
                <input type="text" name="note" placeholder="e.g. Purchased from market"
-                  style="width:100%;padding:1.1rem 1.5rem;background:#f8f9ff;color:#1a1a2e;border:1.5px solid #e8eaf6;border-radius:.9rem;font-size:1.5rem;font-family:'Plus Jakarta Sans',sans-serif;">
+                 >
             </div>
-            <div style="display:flex;gap:1rem;">
-               <button type="submit" name="update_stock" id="modal-btn" class="btn" style="flex:1;justify-content:center;"></button>
-               <button type="button" class="option-btn" style="flex:1;justify-content:center;" onclick="closeStockModal()"><i class="fas fa-times"></i> Cancel</button>
+            <div class="flex g2">
+               <button type="submit" name="update_stock" id="modal-btn" class="btn jc-c f1"></button>
+               <button type="button" class="option-btn jc-c f1" onclick="closeStockModal()"><i class="fas fa-times"></i> Cancel</button>
             </div>
          </form>
       </div>
    </div>
 
    <!-- Inventory Log -->
-   <h2 class="sec-heading" style="margin-top:3rem;"><i class="fas fa-history"></i> Recent Activity Log</h2>
+   <h2 class="sec-heading mt5"><i class="fas fa-history"></i> Recent Activity Log</h2>
    <div class="table-container">
       <table class="table">
          <thead>
@@ -268,29 +268,24 @@ $logs         = mysqli_query($conn,"SELECT * FROM `inventory_log` ORDER BY done_
 </section>
 
 <?php include 'footer.php'; ?>
-<script src="js/script.js"></script>
 <script>
-function toggleForm(id){
-   var f = document.getElementById(id);
-   f.style.display = f.style.display === 'none' ? 'block' : 'none';
-}
 function openStockModal(id, name, action){
    document.getElementById('modal-inv-id').value  = id;
    document.getElementById('modal-action').value  = action;
    document.getElementById('modal-qty').value     = '';
    if(action === 'add'){
-      document.getElementById('modal-title').innerHTML = '<i class="fas fa-plus-circle" style="color:#10b981;"></i> Add Stock — ' + name;
+      document.getElementById('modal-title').innerHTML = '<i class="fas fa-plus-circle c-green"></i> Add Stock — ' + name;
       document.getElementById('modal-btn').innerHTML   = '<i class="fas fa-plus"></i> Add Stock';
-      document.getElementById('modal-btn').style.background = 'linear-gradient(135deg,#10b981,#059669)';
+      document.getElementById('modal-btn').className = 'btn btn-green';
    } else {
-      document.getElementById('modal-title').innerHTML = '<i class="fas fa-minus-circle" style="color:#ef4444;"></i> Remove Stock — ' + name;
+      document.getElementById('modal-title').innerHTML = '<i class="fas fa-minus-circle c-red"></i> Remove Stock — ' + name;
       document.getElementById('modal-btn').innerHTML   = '<i class="fas fa-minus"></i> Remove Stock';
-      document.getElementById('modal-btn').style.background = 'linear-gradient(135deg,#ef4444,#dc2626)';
+      document.getElementById('modal-btn').className = 'btn btn-red';
    }
-   document.getElementById('stock-modal').style.display = 'flex';
+   document.getElementById('stock-modal').classList.add('open');
 }
 function closeStockModal(){
-   document.getElementById('stock-modal').style.display = 'none';
+   document.getElementById('stock-modal').classList.remove('open');
 }
 // close on backdrop click
 document.getElementById('stock-modal').addEventListener('click', function(e){

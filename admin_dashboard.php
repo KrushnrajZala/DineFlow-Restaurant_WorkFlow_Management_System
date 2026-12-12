@@ -1,5 +1,5 @@
 <?php
-include 'config.php';
+include 'config.php';  
 session_start();
 if(!isset($_SESSION['admin_id'])){ header('location:admin_login.php'); exit; }
 $today = date('Y-m-d');
@@ -62,7 +62,7 @@ $waiting_customers = mysqli_num_rows(mysqli_query($conn,"SELECT id FROM `waiting
          <a href="admin_menu.php" class="btn"><i class="fas fa-utensils"></i> Menu</a>
          <a href="admin_table_orders.php" class="white-btn"><i class="fas fa-chair"></i> Table Orders</a>
          <a href="admin_parcel_orders.php" class="white-btn"><i class="fas fa-box"></i> Parcels</a>
-         <button type="button" onclick="printEarningReport()" class="option-btn" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.25);"><i class="fas fa-print"></i> Print earnings</button>
+         <button type="button" onclick="printEarningReport()" class="option-btn"><i class="fas fa-print"></i> Print earnings</button>
       </div>
    </div>
 
@@ -142,7 +142,7 @@ $waiting_customers = mysqli_num_rows(mysqli_query($conn,"SELECT id FROM `waiting
    </div>
 </section>
 
-<div id="earning-report" style="display:none;">
+<div id="earning-report" class="print-only">
    <h2>DineFlow — Earning Report — <?php echo date('d M Y'); ?></h2>
    <p>Today's Earning: ₹<?php echo number_format($earn_today,2); ?></p>
    <p>Total Earning: ₹<?php echo number_format($earn_total,2); ?></p>
@@ -150,17 +150,8 @@ $waiting_customers = mysqli_num_rows(mysqli_query($conn,"SELECT id FROM `waiting
 </div>
 
 <?php include 'footer.php'; ?>
-<script src="js/script.js"></script>
 <script>
-function printEarningReport(){
-   var a = document.getElementById('earning-report');
-   var w = window.open('','','width=700,height=500');
-   w.document.write('<html><head><title>Earning Report</title></head><body style="font-family:Georgia,serif;padding:28px;">');
-   w.document.write(a.innerHTML);
-   w.document.write('</body></html>');
-   w.document.close();
-   w.print();
-}
+function printEarningReport(){ dfPrint('earning-report'); }
 </script>
 </body>
 </html>

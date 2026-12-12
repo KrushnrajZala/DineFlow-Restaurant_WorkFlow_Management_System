@@ -60,7 +60,7 @@ $items = mysqli_query($conn,"SELECT * FROM `menu` ORDER BY category, name");
    <div class="box-container">
    <?php while($item = mysqli_fetch_assoc($items)): ?>
       <div class="box" data-category="<?php echo htmlspecialchars($item['category']); ?>" data-name="<?php echo htmlspecialchars($item['name']); ?>">
-         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+         <div class="flex ai-s jc-b g2">
             <h3 class="name"><?php echo htmlspecialchars($item['name']); ?></h3>
             <?php if($item['is_available']): ?>
                <span class="badge success">Available</span>
@@ -68,7 +68,7 @@ $items = mysqli_query($conn,"SELECT * FROM `menu` ORDER BY category, name");
                <span class="badge danger">Off</span>
             <?php endif; ?>
          </div>
-         <p style="margin:.4rem 0 .8rem;font-size:1.25rem;color:var(--text-muted);">
+         <p class="fs1 c-mute">
             <i class="fas fa-tag"></i> <?php echo htmlspecialchars($item['category']); ?>
             &nbsp;·&nbsp;
             <i class="fas fa-clock"></i> <?php echo (int)$item['cooking_time']; ?> min
@@ -80,6 +80,5 @@ $items = mysqli_query($conn,"SELECT * FROM `menu` ORDER BY category, name");
 </section>
 
 <?php include 'footer.php'; ?>
-<script src="js/script.js"></script>
 </body>
 </html>
